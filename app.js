@@ -118,7 +118,7 @@
     if (P.length) h += `<section><h3>Caixinha de ${MES[n - 1].toLowerCase()}</h3><p>Marque quem já pagou os R$ 10. Quem faltou também paga. Total do ano: ${reais(S.pot)}.</p><div class="cs">${should.map(i => chip('paid', i, paid.includes(i))).join('')}</div></section>`;
     h += '<section><h3>Duplas</h3>' + ['s1', 's2'].map(s => `<div class="ln"><span><b>${s === 's1' ? '1º' : '2º'} semestre</b>: ${(T[s] || []).map(t => t.ids.map(nm).join(' e ')).join('; ') || 'sem sorteio'}</span>${btn('pair', (T[s] || []).length ? 'Sortear de novo' : 'Sortear duplas', { id: s, ask: (T[s] || []).length, dis: P.filter(p => !p.out).length < 2 })}</div>`).join('') + '</section>';
     h += `<section><h3>Pilotos</h3>${P.map(p => `<div class="ln"><span>${num(p.id)}<b>${esc(p.name)}</b>${p.out ? ' <small>saiu</small>' : p.from > 1 ? ` <small>entrou em ${MES[p.from - 1].toLowerCase()}</small>` : ''}</span>${p.out ? btn('back', 'Voltou', { id: p.id }) : btn('out', S.lastDone ? 'Desistiu' : 'Remover', { id: p.id, ask: 1 })}</div>`).join('')}
-      <form id="addp"><label class="fl">Nome<input id="ap-n" maxlength="30" required></label><label class="fl">Número<input id="ap-u" type="number" min="0" max="99" required></label>${P.some(p => p.out) ? `<label class="fl">Entra no lugar de<select id="ap-r"><option value="">Ninguém</option>${P.filter(p => p.out).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>` : ''}<button class="pri">Adicionar piloto</button></form><p id="ap-m" role="status"></p></section>`;
+      <form id="addp"><label class="fl">Nome e sobrenome de piloto<input id="ap-n" maxlength="30" required></label><label class="fl">Número<input id="ap-u" type="number" min="0" max="99" required></label>${P.some(p => p.out) ? `<label class="fl">Entra no lugar de<select id="ap-r"><option value="">Ninguém</option>${P.filter(p => p.out).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>` : ''}<button class="pri">Adicionar piloto</button></form><p id="ap-m" role="status"></p></section>`;
     if (S.lastDone) h += `<section><div class="bts">${btn('zaprank', 'Copiar ranking para o WhatsApp')}</div></section>`;
     box.innerHTML = h;
   }
@@ -199,7 +199,9 @@
   let sending = false;
   $('join').addEventListener('submit', async e => {
     e.preventDefault(); if (sending) return;
-    const name = $('jn').value.trim(), u = +$('ju').value, m = $('jm'); if (!name) return;
+    const first = $('jn').value.trim(), last = $('js').value.trim(), u = +$('ju').value, m = $('jm');
+    if (!first || !last) return void (m.textContent = 'Preencha o nome e o sobrenome de piloto.');
+    const name = (first + ' ' + last).replace(/\s+/g, ' ');
     const own = [...P.filter(p => !p.out), ...signups].find(p => p.num === u);
     if (own) return void (m.textContent = `O número ${u} já é de ${own.name}. Escolha outro.`);
     sending = true; m.textContent = 'Enviando...'; let ok = false;
@@ -208,6 +210,8 @@
     if (ok) { m.textContent = admin ? `${name} está confirmado no campeonato.` : `Pedido enviado, ${name}. O organizador vai confirmar.`; $('join').reset(); $('jz').hidden = true; }
     else { m.textContent = 'Não consegui enviar agora. Copie a mensagem e mande no grupo, que o organizador te adiciona.'; $('jz').hidden = false; $('jz').dataset.msg = `🏎️ Quero correr o Knox Grand Prix!\nNome: ${name}\nNúmero: ${u}\nLi as regras e topo a caixinha de R$ 10 por corrida.`; }
   });
+  const who = () => { $('jp').querySelector('b').textContent = ($('jn').value.trim() || 'Luan') + ' ' + ($('js').value.trim() || 'Fitipaldi'); };
+  $('jn').addEventListener('input', who); $('js').addEventListener('input', who); $('join').addEventListener('reset', () => setTimeout(who));
   $('jz').addEventListener('click', () => copy($('jz').dataset.msg));
 
   // ---------- início ----------
