@@ -210,7 +210,7 @@
     if (ok) { m.textContent = admin ? `${name} está confirmado no campeonato.` : `Pedido enviado, ${name}. O organizador vai confirmar.`; $('join').reset(); $('jz').hidden = true; }
     else { m.textContent = 'Não consegui enviar agora. Copie a mensagem e mande no grupo, que o organizador te adiciona.'; $('jz').hidden = false; $('jz').dataset.msg = `🏎️ Quero correr o Knox Grand Prix!\nNome: ${name}\nNúmero: ${u}\nLi as regras e topo a caixinha de R$ 10 por corrida.`; }
   });
-  const who = () => { $('jp').querySelector('b').textContent = ($('jn').value.trim() || 'Luan') + ' ' + ($('js').value.trim() || 'Fitipaldi'); };
+  const who = () => { $('jp').querySelector('b').textContent = ($('jn').value.trim() || 'Luan') + ' ' + ($('js').value.trim() || 'Fittipaldi'); };
   $('jn').addEventListener('input', who); $('js').addEventListener('input', who); $('join').addEventListener('reset', () => setTimeout(who));
   $('jz').addEventListener('click', () => copy($('jz').dataset.msg));
 
